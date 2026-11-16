@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using HarmonyLib;
@@ -69,7 +69,7 @@ namespace MappingExtensions
             }
 
             var gameplayCoreSceneSetupData = BS_Utils.Plugin.LevelData.GameplayCoreSceneSetupData;
-            var difficultyData = SongCore.Collections.GetCustomLevelSongDifficultyData(gameplayCoreSceneSetupData.beatmapKey);
+            var difficultyData = SongCore.Collections.GetCustomLevelSongDifficultyData(Legato.Gameplay.GameplaySceneAccess.Key(gameplayCoreSceneSetupData));
             active = difficultyData != null && HasMappingExtensionsRequirement(difficultyData.additionalDifficultyData._requirements);
         }
 

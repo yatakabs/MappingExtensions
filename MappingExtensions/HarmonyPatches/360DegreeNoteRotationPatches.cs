@@ -133,7 +133,7 @@ namespace MappingExtensions.HarmonyPatches
         private static void Postfix(ref int __result, int index)
         {
             if (BS_Utils.Plugin.LevelData.IsSet &&
-                !Legato.BeatmapKeyExtensions.Is360Degree(BS_Utils.Plugin.LevelData.GameplayCoreSceneSetupData.beatmapKey))
+                !Legato.BeatmapKeyExtensions.Is360Degree(Legato.Gameplay.GameplaySceneAccess.Key(BS_Utils.Plugin.LevelData.GameplayCoreSceneSetupData)))
             {
                 return;
             }
