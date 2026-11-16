@@ -95,6 +95,7 @@
     <LegatoReferenceRoot>$(GameDirectory)</LegatoReferenceRoot>
     <OutputPath>bin\$(LegatoTargetVersion)\$(Configuration)\</OutputPath>
     <LegatoEnableBeatmapKeys>true</LegatoEnableBeatmapKeys>
+    <LegatoManifestFile>manifest.json</LegatoManifestFile>
     <LegatoEnablePolyfills>false</LegatoEnablePolyfills>
     <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
   </PropertyGroup>
