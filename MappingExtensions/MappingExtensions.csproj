@@ -100,7 +100,7 @@
     <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.200" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.201" PrivateAssets="all" />
   </ItemGroup>
   <PropertyGroup>
     <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
