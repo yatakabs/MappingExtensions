@@ -102,7 +102,8 @@
     <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.42" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.42" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '1.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.172" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
   </ItemGroup>
   <PropertyGroup>
     <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
