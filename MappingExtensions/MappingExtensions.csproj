@@ -103,7 +103,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="LegatoBS" Version="0.1.2-chaos.42" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '1.11.1'" />
-    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.319" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.321" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
   </ItemGroup>
   <PropertyGroup>
     <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
