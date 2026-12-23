@@ -46,19 +46,56 @@ namespace MappingExtensions.HarmonyPatches
     [HarmonyPatch(typeof(BeatmapObjectsInTimeRowProcessor), nameof(BeatmapObjectsInTimeRowProcessor.HandleCurrentTimeSliceAllNotesAndSlidersDidFinishTimeSlice))]
     internal static class BeatmapObjectsInTimeRowProcessorHandleCurrentTimeSliceAllNotesAndSlidersDidFinishTimeSlicePatch
     {
+        [HarmonyPriority(Priority.Last)]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
-            // Prevents an IndexOutOfRangeException when processing precise line indexes.
-            return new CodeMatcher(instructions)
+            // Enumerate once so matching and fallback also support single-use inputs.
+            var original = instructions.ToList();
+            var notesInColumns = AccessTools.Field(typeof(BeatmapObjectsInTimeRowProcessor), "_notesInColumnsReusableProcessingListOfLists");
+            var lineIndex = AccessTools.PropertyGetter(typeof(NoteData), nameof(NoteData.lineIndex));
+            var mathClamp = AccessTools.Method(typeof(Math), nameof(Math.Clamp), new[] { typeof(int), typeof(int), typeof(int) });
+            var unityClamp = AccessTools.Method(typeof(UnityEngine.Mathf), nameof(UnityEngine.Mathf.Clamp), new[] { typeof(int), typeof(int), typeof(int) });
+
+            // Only a clamp guarding this array access makes our insertion redundant.
+            var matcher = new CodeMatcher(original)
                 .MatchEndForward(
+                    new CodeMatch(OpCodes.Ldfld, notesInColumns),
                     new CodeMatch(OpCodes.Ldloc_S),
-                    new CodeMatch(OpCodes.Callvirt),
-                    new CodeMatch(OpCodes.Ldelem_Ref))
-                .ThrowIfInvalid("Could not find notes-in-column array access in BeatmapObjectsInTimeRowProcessor")
+                    new CodeMatch(instruction => instruction.Calls(lineIndex)),
+                    new CodeMatch(OpCodes.Ldc_I4_0),
+                    new CodeMatch(OpCodes.Ldc_I4_3),
+                    new CodeMatch(instruction => instruction.Calls(mathClamp) || instruction.Calls(unityClamp)),
+                    new CodeMatch(OpCodes.Ldelem_Ref));
+
+            if (matcher.IsValid)
+            {
+                Plugin.Log?.Debug("Notes-in-column array access is already clamped. Skipping transpiler.");
+                return original;
+            }
+
+            // Prevents an IndexOutOfRangeException when processing precise line indexes.
+            matcher = new CodeMatcher(original)
+                .MatchEndForward(
+                    new CodeMatch(OpCodes.Ldfld, notesInColumns),
+                    new CodeMatch(OpCodes.Ldloc_S),
+                    new CodeMatch(instruction => instruction.Calls(lineIndex)),
+                    new CodeMatch(OpCodes.Ldelem_Ref));
+
+            if (matcher.IsInvalid)
+            {
+                Plugin.Log?.Warn("Target notes-in-column instruction pattern was not found in BeatmapObjectsInTimeRowProcessor. Skipping transpiler; array protection could not be verified.");
+                return original;
+            }
+
+            // Branches and exception boundaries must enter before the new clamp.
+            var lowerBound = new CodeInstruction(OpCodes.Ldc_I4_0)
+                .MoveLabelsFrom(matcher.Instruction)
+                .MoveBlocksFrom(matcher.Instruction);
+            return matcher
                 .Insert(
-                    new CodeInstruction(OpCodes.Ldc_I4_0),
+                    lowerBound,
                     new CodeInstruction(OpCodes.Ldc_I4_3),
-                    new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Math), nameof(Math.Clamp), new[] { typeof(int), typeof(int), typeof(int) })))
+                    new CodeInstruction(OpCodes.Call, mathClamp))
                 .InstructionEnumeration();
         }
 
